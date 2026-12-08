@@ -1,4 +1,5 @@
 import { AuthState, LoggedInUser } from '@/types';
+import { GOOGLE_WORKSPACE_DOMAIN } from '@guardian/transcription-service-common';
 import { BrowserHistory } from 'history';
 import { jwtDecode } from 'jwt-decode';
 
@@ -7,11 +8,14 @@ export const initialState: AuthState = {
 	loggedInUser: undefined,
 };
 
-export function isLoginExpired(token: string): boolean {
-	const loggedInUser = jwtDecode(token) as LoggedInUser;
+function isLoginInvalid(token: string): boolean {
+	const loggedInUser = jwtDecode<LoggedInUser & { aud?: string }>(token);
 	// JWT expiry is epoch seconds, Date.now() is epoch millis
 	console.log(`token will be expired at ${new Date(loggedInUser.exp * 1000)}`);
-	return loggedInUser.exp * 1000 < Date.now();
+	return (
+		loggedInUser.aud !== GOOGLE_WORKSPACE_DOMAIN ||
+		loggedInUser.exp * 1000 < Date.now()
+	);
 }
 
 export const initAuth = (browserHistory: BrowserHistory): AuthState => {
@@ -30,7 +34,7 @@ export const initAuth = (browserHistory: BrowserHistory): AuthState => {
 		maybeParameterToken ?? localStorage.getItem('transcription-auth');
 
 	if (maybeToken) {
-		if (isLoginExpired(maybeToken)) {
+		if (isLoginInvalid(maybeToken)) {
 			localStorage.removeItem('transcription-auth');
 			return initialState;
 		} else {
@@ -45,7 +49,7 @@ export const initAuth = (browserHistory: BrowserHistory): AuthState => {
 };
 
 export function logOutIfLoginExpired(token: string | undefined) {
-	if (token && isLoginExpired(token)) {
+	if (token && isLoginInvalid(token)) {
 		logOut();
 	}
 }

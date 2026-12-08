@@ -1,3 +1,4 @@
+import { GOOGLE_WORKSPACE_DOMAIN } from '@guardian/transcription-service-common';
 import jwt from 'jsonwebtoken';
 import passport from 'passport';
 import { stringify } from 'qs';
@@ -26,7 +27,7 @@ export class GoogleAuth {
 		(req: Request, res: Response, next: NextFunction) => {
 			const { query } = req;
 			const authenticator = passport.authenticate('google', {
-				scope: ['email'],
+				scope: ['openid', 'email'],
 				state: JSON.stringify(query),
 				// we're going to manage this ourselves using JWT
 				session: false,
@@ -58,6 +59,7 @@ export class GoogleAuth {
 
 			const token = jwt.sign({ email }, this.secret, {
 				expiresIn: '1 week',
+				audience: GOOGLE_WORKSPACE_DOMAIN,
 			});
 			returnUrl.searchParams.set('auth', token);
 
