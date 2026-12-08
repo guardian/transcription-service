@@ -33,7 +33,7 @@ import { SQSClient } from '@aws-sdk/client-sqs';
 import { setTimeout } from 'timers/promises';
 import {
 	MAX_RECEIVE_COUNT,
-	TRANSCRIPTION_WORKSPACE,
+	TRANSCRIPTION_WORKSPACE_EC2,
 } from '@guardian/transcription-service-common';
 import { checkSpotInterrupt } from './spot-termination';
 import { AutoScalingClient } from '@aws-sdk/client-auto-scaling';
@@ -64,7 +64,7 @@ const main = async () => {
 	const workspace =
 		config.app.stage === 'DEV'
 			? path.resolve(__dirname, '../../../worker-tmp-files')
-			: TRANSCRIPTION_WORKSPACE;
+			: TRANSCRIPTION_WORKSPACE_EC2;
 	fs.mkdirSync(workspace, { recursive: true });
 	const instanceId =
 		config.app.stage === 'DEV'
