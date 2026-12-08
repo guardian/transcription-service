@@ -1,3 +1,5 @@
+export const GOOGLE_WORKSPACE_DOMAIN = 'guardian.co.uk';
+
 export const MAX_RECEIVE_COUNT = 3;
 
 export const TRANSCRIPTION_WORKSPACE =
