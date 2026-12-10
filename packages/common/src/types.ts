@@ -108,8 +108,8 @@ export type ClientConfig = z.infer<typeof ClientConfig>;
 export const ZTokenResponse = z.object({
 	access_token: z.string(),
 	expires_in: z.number(),
-	hd: z.string(),
-	prompt: z.string(),
+	hd: z.optional(z.string()),
+	prompt: z.optional(z.string()),
 	token_type: z.string(),
 	scope: z.string(),
 	state: z.optional(z.string()),
